@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Doğal Manda Ürünleri</title>
+<style>
+  :root{
+    --accent: #FFCC33;
+    --accent-dark: #E6B800;
+    --card-bg: rgba(255,255,255,0.95);
+    --panel-bg: rgba(11,35,21,0.65);
+    --muted: #666;
+  }
+
+  /* Reset */
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+
+  body{
+    font-family: Inter, "Helvetica Neue", Arial, sans-serif;
+    background: url('https://upload.wikimedia.org/wikipedia/commons/1/19/Water_buffalo_in_field.jpg') center/cover fixed no-repeat;
+    color:#0b2b18;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding-bottom:40px;
+  }
+
+  /* Page container with soft overlay so text is readable */
+  .page {
+    min-height:100vh;
+    backdrop-filter: blur(2px);
+    background: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.35));
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:28px 18px;
+  }
+
+  header {
+    width:100%;
+    max-width:1100px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:18px;
+  }
+
+  .brand {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    color:white;
+  }
+
+  .logo {
+    width:128px;
+    height:128px;
+    border-radius:12px;
+    background:linear-gradient(135deg,#ffffff33,#ffffff11);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:800;
+    color:var(--accent);
+    font-size:18px;
+    border:2px solid rgba(255,255,255,0.12);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  }
+
+  .brand h1{font-size:20px;color:white;letter-spacing:0.2px}
+  .brand p{font-size:13px;color:#e7f6ea;opacity:0.95;margin-top:4px}
+
+  nav { display:flex; gap:10px; }
+  nav a{
+    background:rgba(255,255,255,0.08);
+    color:#fff;padding:8px 12px;border-radius:999px;text-decoration:none;font-size:13px;
+    border:1px solid rgba(255,255,255,0.06)
+  }
+  nav a:hover{transform:translateY(-2px);transition:all .18s ease}
+
+  main{
+    width:100%;
+    max-width:1100px;
+    display:grid;
+    grid-template-columns: 1fr 360px;
+    gap:22px;
+    align-items:start;
+  }
+
+  /* Product grid */
+  .catalog {
+    display:grid;
+    grid-template-columns: repeat(auto-fill,minmax(240px,1fr));
+    gap:18px;
+  }
+
+  .card{
+    background:var(--card-bg);
+    border-radius:14px;
+    padding:14px;
+    box-shadow:0 8px 24px rgba(3,10,6,0.25);
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    align-items:stretch;
+    transition:transform .18s ease;
+  }
+  .card:hover{transform:translateY(-6px)}
+
+  .thumb{
+    width:100%;
+    height:160px;
+    border-radius:10px;
+    overflow:hidden;
+    border:2px solid rgba(0,0,0,0.06);
+    cursor:pointer;
+  }
+  .thumb img{ width:100%; height:100%; object-fit:cover; display:block; transition:transform .3s ease}
+  .thumb:hover img{ transform:scale(1.06) }
+
+  .meta { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .meta h3{ font-size:18px; color:#0b2b18; }
+  .meta .price{ font-weight:800; color:#245126; }
+
+  .desc{ color:var(--muted); font-size:14px; min-height:36px }
+
+  .controls{
+    display:flex; gap:8px; align-items:center; margin-top:auto;
+  }
+  .qty{
+    width:84px; display:flex; align-items:center; gap:8px;
+    border:1px solid rgba(0,0,0,0.08);
+    padding:6px; border-radius:8px; background:#fff;
+  }
+  .qty input{ width:46px; border:none; font-weight:700; text-align:center; font-size:15px; outline:none}
+  .btn{
+    background:var(--accent); border:none; padding:10px 12px; border-radius:8px; cursor:pointer;
+    font-weight:700;
+  }
+  .btn:hover{ background:var(--accent-dark) }
+
+  /* Right panel (cart) */
+  .panel{
+    background:var(--panel-bg);
+    color:#fff;
+    padding:16px; border-radius:12px; min-height:260px;
+    box-shadow:0 8px 30px rgba(0,0,0,0.4);
+    display:flex; flex-direction:column; gap:12px;
+  }
+  .panel h2{ margin:0; color:var(--accent); font-size:18px }
+  .cart-list{ display:flex; flex-direction:column; gap:8px; overflow:auto; max-height:320px; padding-right:6px }
+  .cart-item{ display:flex; gap:8px; align-items:center; background:rgba(255,255,255,0.03); padding:8px; border-radius:8px }
+  .cart-item img{ width:56px; height:48px; object-fit:cover; border-radius:6px; border:1px solid rgba(255,255,255,0.06) }
+  .cart-item .info{ flex:1; font-size:14px }
+  .cart-item .info b{ display:block; color:#fff }
+  .cart-item .remove{ background:#ff6b6b; border:none; padding:6px 8px; border-radius:8px; color:white; cursor:pointer }
+
+  .totals{ margin-top:auto; display:flex; flex-direction:column; gap:10px }
+  .totals .line{ display:flex; justify-content:space-between; align-items:center; color:#e7f6ea }
+  .pay-btn{ background:#00a86b; border:none; color:white; padding:12px; border-radius:10px; font-weight:800; cursor:pointer; width:100% }
+  .whatsapp{ background:#25d366; border:none; color:white; padding:10px; border-radius:10px; font-weight:700; cursor:pointer; width:100%}
+
+  /* Light footer */
+  footer{ margin-top:34px; color:#e7f6ea; opacity:0.95; font-size:13px }
+
+  /* Popup image viewer */
+  .viewer{
+    position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:1200;
+    background:rgba(0,0,0,0.75);
+  }
+  .viewer img{ max-width:92%; max-height:86%; border-radius:12px; box-shadow:0 18px 60px rgba(0,0,0,0.7) }
+  .viewer .close{ position:absolute; top:18px; right:18px; background:#fff; color:#111; border-radius:999px; padding:8px 10px; font-weight:800; cursor:pointer }
+
+  /* Responsive */
+  @media (max-width:980px){
+    main{ grid-template-columns: 1fr; }
+    .panel{ order:-1; }
+    header{ flex-direction:column; gap:12px; align-items:flex-start; max-width:1100px }
+    nav{ width:100%; justify-content:flex-start; flex-wrap:wrap }
+  }
+
+</style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand">
+        <div class="logo">M</div>
+        <div>
+          <h1>Doğal Manda Ürünleri                               
+MANDAX</h1>
+          <p>Doğal • Taze • Geleneksel</p>
+        </div>
+      </div>
+      <nav>
+        <a href="#yogurt">Yoğurt</a>
+        <a href="#peynir">Peynir</a>
+        <a href="#kaymak">Kaymak</a>
+        <a href="#sut">Süt</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Left: Catalog -->
+      <section class="catalog" aria-label="Ürün kataloğu">
+
+        <!-- Manda Yoğurdu -->
+        <article class="card" id="yogurt">
+          <div class="thumb" onclick="openViewer('C:\Users\sahad\OneDrive\Masaüstü\MANDAX\c3eabe10-fc72-4769-bcfa-cc4e3da0e4f7.jpg')">
+            <img src="C:\Users\sahad\OneDrive\Masaüstü\MANDAX\c3eabe10-fc72-4769-bcfa-cc4e3da0e4f7.jpg" alt="Manda Yoğurdu">
+          </div>
+          <div class="meta">
+            <h3>Manda Yoğurdu(MANDAX)</h3>
+            <div class="price">100 TL / 1 Kg</div>
+          </div>
+          <p class="desc">Doğal, mayalı ve taş değirmende yoğrulmuş yoğun kıvamlı BİTLİS NORŞİN manda yoğurdu.</p>
+          <div class="controls">
+            <div class="qty">
+              <label style="font-size:13px;color:#444">Adet</label>
+              <input type="number" min="1" value="1" id="qty-yogurt">
+            </div>
+            <button class="btn" onclick="addToCart('Manda Yoğurdu',100,'https://upload.wikimedia.org/wikipedia/commons/3/36/Plain_Yogurt.jpg','1 Kg', 'yogurt')">Sepete Ekle</button>
+          </div>
+        </article>
+
+
+        <!-- Manda Peyniri -->
+        <article class="card" id="peynir">
+          <div class="thumb" onclick="openViewer('https://upload.wikimedia.org/wikipedia/commons/3/39/White_cheese.jpg')">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/3/39/White_cheese.jpg" alt="Manda Peyniri">
+          </div>
+          <div class="meta">
+            <h3>Manda Peyniri(MANDAX)</h3>
+            <div class="price">400 TL / 1 Kg</div>
+          </div>
+          <p class="desc">Zengin aromalı, doğal tuzlu BİTLİS NORŞİN manda peyniri — kahvaltı ve yemekler için ideal.</p>
+          <div class="controls">
+            <div class="qty">
+              <label style="font-size:13px;color:#444">Adet</label>
+              <input type="number" min="1" value="1" id="qty-peynir">
+            </div>
+            <button class="btn" onclick="addToCart('Manda Peyniri',400,'https://upload.wikimedia.org/wikipedia/commons/3/39/White_cheese.jpg','1 Kg','peynir')">Sepete Ekle</button>
+          </div>
+        </article>
+<style>
+/* Fotoğraf büyütme için modal */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 999;
+  padding-top: 50px;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background-color: rgba(0,0,0,0.8);
+}
+.modal-content {
+  margin: auto;
+  display: block;
+  max-width: 80%;
+  border-radius: 10px;
+}
+.close {
+  position: absolute;
+  top: 20px;
+  right: 40px;
+  color: white;
+  font-size: 35px;
+  font-weight: bold;
+  cursor: pointer;
+}
+</style>
+
+
+<!-- Manda Yoğurdu -->
+<article class="card" id="yogurt">
+  <div class="thumb" onclick="openViewer('mandayogurt.jpg')">
+    <img src="mandayogurt.jpg" alt="Manda Yoğurdu">
+  </div>
+  <div class="meta">
+    <h3>Manda Yoğurdu (MANDAX)</h3>
+    <div class="price">100 TL / 1 Kg</div>
+  </div>
+  <p class="desc">Doğal, mayalı ve taş değirmende yoğrulmuş yoğun kıvamlı BİTLİS NORŞİN manda yoğurdu.</p>
+  <div class="controls">
+    <div class="qty">
+      <label style="font-size:13px;color:#444">Adet</label>
+      <input type="number" min="1" value="1" id="qty-yogurt">
+    </div>
+    <button class="btn" onclick="addToCart('Manda Yoğurdu',100,'mandayogurt.jpg','1 Kg', 'yogurt')">Sepete Ekle</button>
+  </div>
+</article>
+
+
+<!-- Modal Yapısı -->
+<div id="C:\Users\sahad\OneDrive\Masaüstü\MANDAX\c3eabe10-fc72-4769-bcfa-cc4e3da0e4f7.jpg" class="modal">
+  <span class="close" onclick="closeViewer()">&times;</span>
+  <img class="modal-content" id="C:\Users\sahad\OneDrive\Masaüstü\MANDAX\c3eabe10-fc72-4769-bcfa-cc4e3da0e4f7.jpg">
+</div>
+
+<script>
+function openViewer(imgSrc) {
+  document.getElementById("C:\Users\sahad\OneDrive\Masaüstü\MANDAX\c3eabe10-fc72-4769-bcfa-cc4e3da0e4f7.jpg").style.display = "block";
+  document.getElementById("C:\Users\sahad\OneDrive\Masaüstü\MANDAX\c3eabe10-fc72-4769-bcfa-cc4e3da0e4f7.jpg").src = imgSrc;
+}
+function closeViewer() {
+  document.getElementById("C:\Users\sahad\OneDrive\Masaüstü\MANDAX\c3eabe10-fc72-4769-bcfa-cc4e3da0e4f7.jpg").style.display = "none";
+}
+</script>
+        <!-- Manda Kaymağı -->
+        <article class="card" id="kaymak">
+          <div class="thumb" onclick="openViewer('https://upload.wikimedia.org/wikipedia/commons/d/d0/Kaymak.jpg')">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/Kaymak.jpg" alt="Manda Kaymağı">
+          </div>
+          <div class="meta">
+            <h3>Manda Kaymağı(MANDAX)</h3>
+            <div class="price">400 TL / 500 gr</div>
+          </div>
+          <p class="desc">El yapımı yoğun BİTLİS NORŞİN manda kaymağı — tatlıların ve kahvaltı keyfinin yıldızı.</p>
+          <div class="controls">
+            <div class="qty">
+              <label style="font-size:13px;color:#444">Adet</label>
+              <input type="number" min="1" value="1" id="qty-kaymak">
+            </div>
+            <button class="btn" onclick="addToCart('Manda Kaymağı',400,'https://upload.wikimedia.org/wikipedia/commons/d/d0/Kaymak.jpg','500 gr','kaymak')">Sepete Ekle</button>
+          </div>
+        </article>
+
+        <!-- Manda Sütü-->
+        <article class="card" id="sut">
+          <div class="thumb" onclick="openViewer('https://upload.wikimedia.org/wikipedia/commons/8/88/Milk_in_glass.jpg')">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/8/88/Milk_in_glass.jpg" alt="Manda Sütü">
+          </div>
+          <div class="meta">
+            <h3>Manda Sütü(MANDAX)</h3>
+            <div class="price">75 TL / 1 Lt</div>
+          </div>
+          <p class="desc">Taze sağılmış, pastörize edilmemiş BİTLİS NORŞİN manda sütü.</p>
+          <div class="controls">
+            <div class="qty">
+              <label style="font-size:13px;color:#444">Adet</label>
+              <input type="number" min="1" value="1" id="qty-sut">
+            </div>
+            <button class="btn" onclick="addToCart('Manda Sütü',75,'https://upload.wikimedia.org/wikipedia/commons/8/88/Milk_in_glass.jpg','1 Lt','sut')">Sepete Ekle</button>
+          </div>
+        </article>
+
+      </section>
+
+      <!-- Right: Cart / Order Panel -->
+      <aside class="panel" aria-label="Alışveriş Sepeti">
+        <h2>Sepetiniz</h2>
+        <div class="cart-list" id="cartList">
+          <div style="color:#d9f9dd">Henüz sepetinize ürün eklemediniz.</div>
+        </div>
+
+        <div class="totals">
+          <div class="line"><span>Ara Toplam</span><span id="subtotal">0</span> <small>TL</small></div>
+          <div class="line"><span>Kargo</span><span id="shipping">10 TL</span></div>
+          <div class="line" style="font-size:18px;font-weight:900;color:#eaffef"><span>Toplam</span><span id="total">0</span> <small>TL</small></div>
+          <button class="pay-btn" onclick="startPayment()">Kredi Kartıyla Öde (Sonra Eklenecek)</button>
+          <button class="whatsapp" onclick="sendWhatsApp()">WhatsApp ile Sipariş Gönder</button>
+        </div>
+
+        <small style="opacity:0.8;margin-top:6px;color:#d9f9dd">Not: Ödeme altyapısını daha sonra ekleyeceğiz. Şu an WhatsApp ile sipariş gönderebilirsiniz.</small>
+      </aside>
+    </main>
+
+    <footer>
+      &copy; <span id="year"></span> Doğal Manda Ürünleri — Hazır satış sitesi. Görseller Wikimedia Commons.
+    </footer>
+  </div>
+
+  <!-- Viewer -->
+  <div class="viewer" id="viewer" onclick="closeViewer()">
+    <button class="close" onclick="closeViewer();event.stopPropagation()">✕</button>
+    <img id="viewerImg" src="" alt="Büyük görüntü">
+  </div>
+
+<script>
+  // Kullanıcıya tarih
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Sepet veri yapısı
+  const cart = [];
+
+  function formatTL(n){
+    return (Math.round(n*100)/100).toLocaleString('tr-TR');
+  }
+
+  function addToCart(title, price, img, unit, slug){
+    // qty alanını al
+    const qtyInput = document.getElementById('qty-' + slug);
+    const qty = Math.max(1, Number(qtyInput?.value || 1));
+    // kontrol: aynı üründen varsa miktarı artır
+    const existing = cart.find(i=>i.title===title);
+    if(existing){
+      existing.qty += qty;
+    } else {
+      cart.push({ title, price, img, unit, qty });
+    }
+    renderCart();
+    // kısa bir görsel uyarı
+    qtyInput.value = 1;
+  }
+
+  function renderCart(){
+    const list = document.getElementById('cartList');
+    list.innerHTML = '';
+    if(cart.length===0){
+      list.innerHTML = '<div style="color:#d9f9dd">Henüz sepetinize ürün eklemediniz.</div>';
+      document.getElementById('subtotal').textContent = '0';
+      document.getElementById('total').textContent = '0';
+      return;
+    }
+    let subtotal = 0;
+    cart.forEach((item, idx)=>{
+      subtotal += item.price * item.qty;
+      const el = document.createElement('div');
+      el.className = 'cart-item';
+      el.innerHTML = `
+        <img src="${item.img}" alt="${item.title}">
+        <div class="info">
+          <b>${item.title}</b>
+          <div style="font-size:13px;color:#cfefd3">${item.qty} x ${item.unit}</div>
+          <div style="font-size:13px;color:#d9f9dd;margin-top:6px">${formatTL(item.price)} TL / birim</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+          <div style="font-weight:800">${formatTL(item.price * item.qty)} TL</div>
+          <button class="remove" onclick="removeItem(${idx})">Sil</button>
+        </div>
+      `;
+      list.appendChild(el);
+    });
+    document.getElementById('subtotal').textContent = formatTL(subtotal);
+    // Kargo: ücretsiz gösteriliyor; gerektiğinde eklersin
+    document.getElementById('total').textContent = formatTL(subtotal);
+  }
+
+  function removeItem(idx){
+    cart.splice(idx,1);
+    renderCart();
+  }
+
+  // Görüntüleyici (büyütme)
+  function openViewer(src){
+    const v = document.getElementById('viewer');
+    const img = document.getElementById('viewerImg');
+    img.src = src;
+    v.style.display = 'flex';
+  }
+  function closeViewer(){
+    const v = document.getElementById('viewer');
+    v.style.display = 'none';
+    document.getElementById('viewerImg').src = '';
+  }
+
+  // WhatsApp siparişi oluşturma
+  function sendWhatsApp(){
+    if(cart.length===0){
+      alert('Sepetiniz boş! Lütfen bir ürün ekleyin.');
+      return;
+    }
+    let text = 'Merhaba, sipariş vermek istiyorum:%0A';
+    cart.forEach(i=>{
+      text += `- ${i.title} ${i.qty} x (${i.unit}) — ${formatTL(i.price * i.qty)} TL%0A`;
+    });
+    text += `%0AToplam: ${formatTL(cart.reduce((s,i)=>s+i.price*i.qty,0))} TL`;
+
+    // TELEFON NUMARANI BURAYA YAZ — örnek: "905342148324" (başında 0 olmasın)
+    const phone = '905342148324';
+    const url = 'https://wa.me/' + phone + '?text=' + text;
+    window.open(url, '_blank');
+  }
+
+  // Ödeme butonu (şimdilik uyarı / entegrasyon sonrası yönlendirme eklenecek)
+  function startPayment(){
+    if(cart.length===0){
+      alert('Sepetiniz boş! Önce ürün ekleyin.');
+      return;
+    }
+    alert('Kredi kartı ödemesi daha sonra entegre edilecek. Şu an WhatsApp ile sipariş gönderebilirsiniz.');
+  }
+
+  // Başlangıç: boş sepet render
+  renderCart();
+
+  // İsteğe bağlı: ürünleri localStorage'da saklamak istersen kaldırılabilir / geliştirilebilir.
+</script>
+</body>
+</html>
